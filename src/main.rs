@@ -1,10 +1,18 @@
-mod calc_intepret;
-use calc_intepret::{Lexer, Parser, Token, TokenType};
+mod ast;
+mod lexer;
+mod parser;
+mod token;
+
+use lexer::Lexer;
+use parser::Parser;
 
 fn main() {
-    let text = "5+1+3+3-3".to_string();
+    let text = " + 3".to_string();
     let lexer = Lexer::new(text);
     let mut parser = Parser::new(lexer);
     let result = parser.epxr();
     println!("{:?}", result);
+    let new_res = result.eval(&result);
+    println!("{:?}", new_res);
+    // println!("{:?}", result);
 }
