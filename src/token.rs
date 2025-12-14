@@ -15,13 +15,17 @@ pub enum TokenType {
     SEMI,
     DOT,
     IF,
-    ID,
+    ID(String),
     WHILE,
     LET,
     PRINT,
     RETURN,
     BEGIN,
     END,
+    PROGRAM,
+    VAR,
+    DIVINT,
+    REAL,
 }
 
 // impl Display for TokenType {
@@ -41,12 +45,12 @@ pub enum TokenType {
 
 #[derive(Debug, Clone)]
 pub struct Token {
-    pub token_val: Option<i32>,
+    pub token_val: Option<f64>,
     pub token_kind: TokenType,
 }
 
 impl Token {
-    pub fn new(token_kind: TokenType, token_val: Option<i32>) -> Self {
+    pub fn new(token_kind: TokenType, token_val: Option<f64>) -> Self {
         Self {
             token_val,
             token_kind,

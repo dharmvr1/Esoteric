@@ -2,38 +2,21 @@ use crate::token::TokenType;
 
 #[derive(Debug, Clone)]
 pub enum AST {
-    NUM(i32),
+    NUM(f64),
     BINOP(Box<AST>, TokenType, Box<AST>),
     UnaryOp(UnaryOp, Box<AST>),
+    VAR(String),
+    ASSIGN { name: String, expr: Box<AST> },
+    COMPOUND(Vec<AST>),
+    NOOP,
+    PROGRAM,
+    BLOCK,
+    VARDECL,
+    TYPE,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy)]
 pub enum UnaryOp {
     PLUS,
     SUB,
-}
-
-impl AST {
-    pub fn eval(&self, node: &AST) -> i32 {
-        let result = match node {
-            AST::NUM(value) => *value,
-            AST::UnaryOp(x, v) => match x {
-                UnaryOp::PLUS => self.eval(&v),
-                UnaryOp::SUB => -self.eval(&v),
-            },
-            AST::BINOP(left, op, right) => {
-                let l = self.eval(&left);
-                let r = self.eval(&right);
-
-                match op {
-                    TokenType::DIV => l / r,
-                    TokenType::MUL => l * r,
-                    TokenType::PLUS => l + r,
-                    TokenType::SUB => l - r,
-                    _ => panic!("invalid operator"),
-                }
-            }
-        };
-        result
-    }
 }

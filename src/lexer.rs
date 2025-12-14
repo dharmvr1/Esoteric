@@ -10,7 +10,7 @@ pub struct Lexer {
 impl Lexer {
     pub fn new(text: String) -> Self {
         let input: Vec<char> = text.chars().collect();
-        let first_char: char = input[0].clone();
+        let first_char: char = if input.len() > 0 { input[0] } else { '\0' };
         Lexer {
             input,
             pos: 0,
@@ -19,7 +19,7 @@ impl Lexer {
     }
     pub fn peek(&mut self) -> Option<char> {
         let peek_pos = self.pos + 1;
-        if self.pos < self.input.len() {
+        if peek_pos < self.input.len() {
             return Some(self.input[peek_pos]);
         } else {
             None
@@ -30,11 +30,13 @@ impl Lexer {
         self.pos += 1;
         if self.pos < self.input.len() {
             self.current_char = self.input[self.pos];
+        } else {
+            self.current_char = '\0';
         }
     }
 
     pub fn split_whitespace(&mut self) {
-        while self.current_char.is_whitespace() {
+        while self.current_char != '\0' && self.current_char.is_whitespace() {
             self.advance();
         }
     }
@@ -47,17 +49,35 @@ impl Lexer {
     //     }
     // }
 
-    pub fn integer(&mut self) -> i32 {
-        let mut digit_val = 0;
-        while self.pos < self.input.len() && self.current_char.is_ascii_digit() {
+    pub fn numebr(&mut self) -> Token {
+        let mut number_str = String::new();
+
+        while self.current_char != '\0' && self.current_char.is_ascii_digit() {
             // println!("{:?}", self.current_char);
-            digit_val = digit_val * 10 + self.current_char.to_digit(10).unwrap() as i32;
+            number_str.push_str(&self.current_char.to_string());
             self.advance();
-            if self.pos < self.input.len() {
-                self.current_char = self.input[self.pos];
-            }
         }
-        digit_val
+
+        if self.current_char == '.' {
+            while self.current_char != '\0' && self.current_char.is_ascii_digit() {
+                // println!("{:?}", self.current_char);
+                number_str.push_str(&self.current_char.to_string());
+                self.advance();
+            }
+            let digit_val: f64 = number_str.parse().unwrap();
+            let token = Token {
+                token_kind: TokenType::REAL,
+                token_val: Some(digit_val),
+            };
+            return token;
+        } else {
+            let digit_val = number_str.parse().unwrap();
+            let token = Token {
+                token_kind: TokenType::INTEGER,
+                token_val: Some(digit_val),
+            };
+            return token;
+        }
     }
 
     pub fn _id(&mut self) -> Token {
@@ -93,8 +113,18 @@ impl Lexer {
                 token_val: None,
                 token_kind: TokenType::END,
             },
-            _ => Token { token_val: None, token_kind: TokenType::ID }
+            _ => Token {
+                token_val: None,
+                token_kind: TokenType::ID(result),
+            },
         }
+    }
+
+    pub fn skip_comments(&mut self) {
+        while self.current_char != '}' {
+            self.advance();
+        }
+        self.advance();
     }
 
     pub fn new_token(&mut self) -> Token {
@@ -105,10 +135,15 @@ impl Lexer {
             };
         }
 
+        if self.current_char == '{' {
+            self.advance();
+            self.skip_comments();
+        }
+
         if self.current_char.is_whitespace() {
             self.split_whitespace();
         }
-        if self.current_char.is_alphanumeric() {
+        if self.current_char.is_alphabetic() {
             return self._id();
         }
 
@@ -180,7 +215,7 @@ impl Lexer {
         }
 
         if self.current_char.is_ascii_digit() {
-            let value = self.integer();
+            let value = self.numebr().token_val.unwrap();
             return Token {
                 token_val: Some(value),
                 token_kind: TokenType::INTEGER,
